@@ -2,8 +2,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-public class Player : MonoBehaviour
-{
+public class Player : MonoBehaviour, HoverEvents {
+
     //cfg: move
     private const float MOVE_SPEED_ONLAND = 70f;
     private const float MOVE_SPEED_FLYING = 25f;
@@ -30,6 +30,8 @@ public class Player : MonoBehaviour
     public Vector2              moveInput;
 
     //attr: acs
+    private HandEvents     rightHand;
+    private HandEvents     leftHand;
     private Rigidbody      rb;
     public  GameObject     powerupIndicator;
     private AudioSource    audioPlayer;
@@ -48,6 +50,8 @@ public class Player : MonoBehaviour
 
     //ini
     void Start() {
+        rightHand   = GameObject.Find("hand-events_right").GetComponent<HandEvents>();
+        leftHand    = GameObject.Find("hand-events_left").GetComponent<HandEvents>();
         rb          = GetComponent<Rigidbody>();
         audioPlayer = GetComponent<AudioSource>();
         pushPanel   = GameObject.Find("player_push-panel");

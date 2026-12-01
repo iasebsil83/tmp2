@@ -1,11 +1,11 @@
 using System.Collections;
 using UnityEngine;
 
-public class Enemy : MonoBehaviour
-{
+public class Enemy : MonoBehaviour, HoverEvents {
+
     //cfg: movements
     private const float ENEMY_SPEED = 25.0f;
-    private const float MIN_Y = -50.0f;
+    private const float MIN_Y       = -50.0f;
 
     //cfg: explosion
     private const int   BEFORE_EXPLOSION_TIMER_MIN = 1000;
@@ -20,6 +20,8 @@ public class Enemy : MonoBehaviour
     private const float MAX_DISTANCE_SOUND_PLAY = 80.0f;
 
     //attr: acs
+    private HandEvents rightHand;
+    private HandEvents leftHand;
     private Rigidbody      rb;
     private GameObject     player;
     public  ParticleSystem explosionParticlePrefab;
@@ -44,6 +46,8 @@ public class Enemy : MonoBehaviour
 
     //ini
     void Awake() {
+        rightHand   = GameObject.Find("hand-events_right").GetComponent<HandEvents>();
+        leftHand    = GameObject.Find("hand-events_left").GetComponent<HandEvents>();
         rb          = GetComponent<Rigidbody>();
         player      = GameObject.Find("player");
         audioPlayer = GetComponent<AudioSource>();
