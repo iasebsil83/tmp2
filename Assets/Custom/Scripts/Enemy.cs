@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-public class Enemy : MonoBehaviour, HoverEvents {
+public class Enemy : MonoBehaviour {
 
     //cfg: movements
     private const float ENEMY_SPEED = 25.0f;
@@ -29,6 +29,10 @@ public class Enemy : MonoBehaviour, HoverEvents {
     public  AudioClip      explosionSound;
     public  AudioClip      inflateSound;
 
+    //attr: ini state
+    private EntityId curID;
+    private Vector3  iniPos;
+
     //attr: game
     private int beforeExplosion_timer;
     private int duringExplosion_timer;
@@ -52,6 +56,10 @@ public class Enemy : MonoBehaviour, HoverEvents {
         player      = GameObject.Find("player");
         audioPlayer = GetComponent<AudioSource>();
 
+        //ini state
+        curID  = GetEntityId();
+        iniPos = transform.position;
+
         //ini timer for explosion
         //beforeExplosion_timer = Random.Range(BEFORE_EXPLOSION_TIMER_MIN, BEFORE_EXPLOSION_TIMER_MAX);
         //duringExplosion_timer = 0;
@@ -61,6 +69,9 @@ public class Enemy : MonoBehaviour, HoverEvents {
 
     //run
     void Update() {
+
+        //fall into the void => reset pos
+        if(transform.position.y <= MIN_Y){ transform.position = iniPos; }
 
         //move towards player
         /*Vector3 toPlayer = player.transform.position - transform.position;
@@ -106,16 +117,5 @@ public class Enemy : MonoBehaviour, HoverEvents {
     IEnumerator DestroyATinyBitLater() {
         yield return new WaitForSeconds(EXPLOSION_SOUND_DELAY);
         Destroy(gameObject);
-    }
-
-
-
-    //hover events
-    public void OnHoverEnter() {
-        Debug.Log("ENEMY HOVER ENTER EVENT!");
-    }
-
-    public void OnHoverExit() {
-        Debug.Log("ENEMY HOVER EXIT EVENT!");
     }
 }

@@ -4,8 +4,8 @@ using UnityEngine.InputSystem;
 public class SpawnManager : MonoBehaviour
 {
     //cfg
-    private const int   SPAWN_INTERVAL_MIN = 400; //nbr of update to be elapsed per spawn
-    private const int   SPAWN_INTERVAL_MAX = 500;
+    private const int   SPAWN_INTERVAL_MIN = 4000; //nbr of update to be elapsed per spawn
+    private const int   SPAWN_INTERVAL_MAX = 5000;
     private const float SPAWN_X_RANGE      = 20.0f;
     private const float SPAWN_Y            = 40.0f;
     private const float SPAWN_Z_RANGE      = 20.0f;

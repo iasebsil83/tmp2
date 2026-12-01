@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 
-public class Player : MonoBehaviour, HoverEvents {
+public class Player : MonoBehaviour {
 
     //cfg: move
     private const float MOVE_SPEED_ONLAND = 70f;
@@ -25,9 +25,9 @@ public class Player : MonoBehaviour, HoverEvents {
     private const float SOUND_JMP_VOLUME = 0.3f;
 
     //attr: input
-    public InputActionReference jumpActionRef;
-    public InputActionReference moveActionRef;
-    public Vector2              moveInput;
+    //public InputActionReference jumpActionRef;
+    //public InputActionReference moveActionRef;
+    //public Vector2              moveInput;
 
     //attr: acs
     private HandEvents     rightHand;
@@ -40,11 +40,14 @@ public class Player : MonoBehaviour, HoverEvents {
     private GameObject     pushPanel;
     public  ParticleSystem jmpParticlePrefab;
 
+    //attr: ini state
+    private EntityId curID;
+    private Vector3  iniPos;
+
     //attr: game
-    private Vector3 iniPos;
-    private bool    gameOver        = false;
-    private int     powerupCooldown = 0;
-    private int     jmpCoolDown     = 0;
+    //private bool gameOver        = false;
+    //private int  powerupCooldown = 0;
+    //private int  jmpCoolDown     = 0;
 
 
 
@@ -55,7 +58,10 @@ public class Player : MonoBehaviour, HoverEvents {
         rb          = GetComponent<Rigidbody>();
         audioPlayer = GetComponent<AudioSource>();
         pushPanel   = GameObject.Find("player_push-panel");
-        iniPos      = transform.position;
+
+        //ini state
+        curID  = GetEntityId();
+        iniPos = transform.position;
 
         //gravity
         Physics.gravity = new Vector3(0, GRAVITY_BASE * GRAVITY_MODIFIER, 0);
@@ -66,7 +72,16 @@ public class Player : MonoBehaviour, HoverEvents {
     //run
     void Update() {
 
-        //game over
+        //fall into the void => reset pos
+        if(transform.position.y <= MIN_Y){ transform.position = iniPos; }
+
+        //push panel
+        pushPanel.transform.LookAt(transform, Vector3.up);
+        pushPanel.transform.eulerAngles = new Vector3(0, pushPanel.transform.eulerAngles.y, 0);
+
+
+
+        /*//game over
         if(gameOver) {
             transform.position = new Vector3(transform.position.x, MIN_Y, transform.position.z); //hold player altitude
         }
@@ -74,18 +89,13 @@ public class Player : MonoBehaviour, HoverEvents {
         //game playing
         else {
 
-            //fall into the void => reset pos
+            //fall into the void => game over
             if(transform.position.y <= MIN_Y){
-                //gameOver = true;
-                //gameOverGUI.SetActive(true);
-                //Cursor.lockState = CursorLockMode.None;
-                //Cursor.visible   = true;
-                transform.position = iniPos;
+                gameOver = true;
+                gameOverGUI.SetActive(true);
+                Cursor.lockState = CursorLockMode.None;
+                Cursor.visible   = true;
             }
-
-            //push panel
-            pushPanel.transform.LookAt(transform, Vector3.up);
-            pushPanel.transform.eulerAngles = new Vector3(0, pushPanel.transform.eulerAngles.y, 0);
 
             //move
             moveInput = moveActionRef.action.ReadValue<Vector2>();
@@ -124,12 +134,12 @@ public class Player : MonoBehaviour, HoverEvents {
                 if(powerupCooldown == 0) { powerupIndicator.SetActive(false); }
             }
             if(jmpCoolDown  != 0) { jmpCoolDown--;  }
-        }
+        }*/
     }
 
 
 
-    //collisions
+    /*//collisions
     void OnTriggerEnter(Collider c) {
         GameObject other = c.gameObject;
 
@@ -156,16 +166,5 @@ public class Player : MonoBehaviour, HoverEvents {
             //strong repulsive bump
             enemyRb.AddForce(toEnemy * POWERUP_STRENGTH, ForceMode.Impulse);
         }
-    }
-
-
-
-    //hover events
-    public void OnHoverEnter() {
-        Debug.Log("PLAYER HOVER ENTER EVENT!");
-    }
-
-    public void OnHoverExit() {
-        Debug.Log("PLAYER HOVER EXIT EVENT!");
-    }
+    }*/
 }

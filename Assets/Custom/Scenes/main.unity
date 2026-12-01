@@ -377,87 +377,6 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 230989186}
   m_Mesh: {fileID: 4300000, guid: f53a62680c316ef41be1a025e7add452, type: 3}
---- !u!1001 &245963551
-PrefabInstance:
-  m_ObjectHideFlags: 0
-  serializedVersion: 2
-  m_Modification:
-    serializedVersion: 3
-    m_TransformParent: {fileID: 0}
-    m_Modifications:
-    - target: {fileID: 610417642452160544, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_Name
-      value: FX_Mist
-      objectReference: {fileID: 0}
-    - target: {fileID: 610417642452160544, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_StaticEditorFlags
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 2010543769895121089, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_Materials.Array.size
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3712298786234418515, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: InitialModule.startSize.scalar
-      value: 30
-      objectReference: {fileID: 0}
-    - target: {fileID: 3712298786234418515, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: InitialModule.startSize.minScalar
-      value: 20
-      objectReference: {fileID: 0}
-    - target: {fileID: 3712298786234418515, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: EmissionModule.rateOverTime.scalar
-      value: 5
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_RootOrder
-      value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalPosition.x
-      value: -7
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalPosition.y
-      value: -8
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalPosition.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 7382815964509602841, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
-      propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
-      objectReference: {fileID: 0}
-    m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
-    m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: e7053dc3fc77523cdb4e4550f3a411b4, type: 3}
 --- !u!1 &289445981
 GameObject:
   m_ObjectHideFlags: 0
@@ -624,14 +543,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HoverController
   hoverInteractor: {fileID: 625629004}
-  selectButton: {fileID: 0}
-  activateButton: {fileID: 0}
-  select_active: 0
-  select_pressedThisFrame: 0
-  select_releasedThisFrame: 0
-  activate_active: 0
-  activate_pressedThisFrame: 0
-  activate_releasedThisFrame: 0
+  selectButton: {fileID: 187161793506945269, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  activateButton: {fileID: 83097790271614945, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  hover_on:
+    m_rawData: 0
+  hover_onThisFrame:
+    m_rawData: 0
+  hover_offThisFrame:
+    m_rawData: 0
+  select_on: 0
+  select_onThisFrame: 0
+  select_offThisFrame: 0
+  activate_on: 0
+  activate_onThisFrame: 0
+  activate_offThisFrame: 0
 --- !u!1 &618817820 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 2174006678377130195, guid: 117724a5d988d931f811182b3e4b8bba, type: 3}
@@ -705,14 +630,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HoverController
   hoverInteractor: {fileID: 1160478640}
-  selectButton: {fileID: 0}
-  activateButton: {fileID: 0}
-  select_active: 0
-  select_pressedThisFrame: 0
-  select_releasedThisFrame: 0
-  activate_active: 0
-  activate_pressedThisFrame: 0
-  activate_releasedThisFrame: 0
+  selectButton: {fileID: -6131295136447488360, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  activateButton: {fileID: -5982496924579745919, guid: c348712bda248c246b8c49b3db54643f, type: 3}
+  hover_on:
+    m_rawData: 0
+  hover_onThisFrame:
+    m_rawData: 0
+  hover_offThisFrame:
+    m_rawData: 0
+  select_on: 0
+  select_onThisFrame: 0
+  select_offThisFrame: 0
+  activate_on: 0
+  activate_onThisFrame: 0
+  activate_offThisFrame: 0
 --- !u!1 &665107158
 GameObject:
   m_ObjectHideFlags: 0
@@ -1863,9 +1794,14 @@ MonoBehaviour:
   m_GameObject: {fileID: 1355584519}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fbba788bb8f9393e5a9e8dcce9c8405f, type: 3}
+  m_Script: {fileID: 11500000, guid: 3f2aff4f874a9a29ba6a6ba21287f7b8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::EventDebuger
+  islandPrefab: {fileID: 2172210608003467392, guid: ec2f90ebac1fe8cd6b03d9243ef58e16, type: 3}
+  islandsPos:
+  - {x: 17, y: 5, z: -18}
+  islandsObj:
+  - {fileID: 3878462402733754470}
 --- !u!1001 &1363498214
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -2236,9 +2172,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a66449e123c2ad31a90f1b4a32c8d775, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerController
-  jumpActionRef: {fileID: -6131295136447488360, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  moveActionRef: {fileID: -1680190386980627800, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  moveInput: {x: 0, y: 0}
   powerupIndicator: {fileID: 230989186}
   jumpSound: {fileID: 8300000, guid: d66557f411892a3b0876634db33cc60c, type: 3}
   gameOverGUI: {fileID: 289445981}
@@ -2867,7 +2800,6 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 1211016357}
-  - {fileID: 245963551}
   - {fileID: 1059367899}
   - {fileID: 1200438892}
   - {fileID: 1355584520}

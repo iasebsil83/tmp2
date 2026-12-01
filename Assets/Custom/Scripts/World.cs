@@ -38,7 +38,7 @@ public class World : MonoBehaviour
 
     //ini
     void Start() {
-        player = GameObject.Find("Player");
+        player = GameObject.Find("player");
 
         //ini last recorded player pos
         playerPos_atLastUpdate = player.transform.position;
