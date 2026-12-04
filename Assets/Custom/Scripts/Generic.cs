@@ -24,8 +24,33 @@ public static class Generic {
         return res;
     }
 
-    /*public static GameObject panel_isTriggered(GameObject obj) {
-        for(){
+
+
+    //hand tools
+    public static void considerHand(List<HandStatus> hands, int tgtHandID) {
+
+        //skip if hand has already been considered
+        foreach(HandStatus hs in hands){
+            if(hs.handID == tgtHandID){ return; }
         }
-    }*/
+
+        //consider new hand
+        hands.Add(new HandStatus(tgtHandID));
+    }
+
+    public static void deconsiderHand(List<HandStatus> hands, int tgtHandID){
+        for(int idx=0; idx < hands.Count; idx++){
+            if(hands[idx].handID == tgtHandID){
+                hands.RemoveAt(idx);
+                return;
+            }
+        }
+    }
+
+    public static HandStatus getHandAmongConsidered(List<HandStatus> hands, int tgtHandID){
+        foreach(HandStatus hs in hands){
+            if(hs.handID == tgtHandID){ return hs; }
+        }
+        return null;
+    }
 }

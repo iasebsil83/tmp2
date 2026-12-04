@@ -1,13 +1,16 @@
+using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.XR;
+using static Generic;
 
-
-public class Player : MonoBehaviour {
+public class Player : MonoBehaviour, HandEventsCallbacks {
 
     //cfg: move
-    private const float MOVE_SPEED_ONLAND = 70f;
+    /*private const float MOVE_SPEED_ONLAND = 70f;
     private const float MOVE_SPEED_FLYING = 25f;
-    private const float MOVE_TORQUE       = 0.08f;
+    private const float MOVE_TORQUE       = 0.08f;*/
     private const float MIN_Y             = -50.0f;
 
     //cfg: physics
@@ -39,28 +42,54 @@ public class Player : MonoBehaviour {
     public  GameObject     gameOverGUI;
     private GameObject     pushPanel;
     public  ParticleSystem jmpParticlePrefab;
+    private Renderer       renderer;
+    private GameObject     XRRig;
+
+    //cfg: materials
+    public Material MAT__HOVER_ONLY;
+    public Material MAT__HOVER_AND_SELECT;
+    public Material MAT__HOVER_AND_ACTIVATE;
 
     //attr: ini state
-    private EntityId curID;
     private Vector3  iniPos;
+    private Material iniMat;
+
+    //attr: hand interactions
+    private List<HandStatus> hands = new List<HandStatus>();
 
     //attr: game
     //private bool gameOver        = false;
     //private int  powerupCooldown = 0;
     //private int  jmpCoolDown     = 0;
 
-
+    //attr: move
+    private const float MOVE_SPEED = 2.0f;
+    //private UnityEngine.XR.InputDevice leftController;
+    private UnityEngine.XR.InputDevice rightController;
 
     //ini
+    void OnEnable() {
+
+        //get left joystick
+        //var devicesLeft = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
+        //InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Left | InputDeviceCharacteristics.Controller, devicesLeft);
+        //if (devicesLeft.Count > 0) leftController = devicesLeft[0];
+
+        //get right joystick
+        var devicesRight = new System.Collections.Generic.List<UnityEngine.XR.InputDevice>();
+        InputDevices.GetDevicesWithCharacteristics(InputDeviceCharacteristics.Left | InputDeviceCharacteristics.Controller, devicesRight);
+        if (devicesRight.Count > 0) rightController = devicesRight[0];
+    }
+
     void Start() {
-        rightHand   = GameObject.Find("hand-events_right").GetComponent<HandEvents>();
-        leftHand    = GameObject.Find("hand-events_left").GetComponent<HandEvents>();
         rb          = GetComponent<Rigidbody>();
         audioPlayer = GetComponent<AudioSource>();
         pushPanel   = GameObject.Find("player_push-panel");
+        renderer    = GetComponent<Renderer>();
+        XRRig       = GameObject.Find("XRRig");
 
         //ini state
-        curID  = GetEntityId();
+        iniMat = renderer.material;
         iniPos = transform.position;
 
         //gravity
@@ -74,6 +103,23 @@ public class Player : MonoBehaviour {
 
         //fall into the void => reset pos
         if(transform.position.y <= MIN_Y){ transform.position = iniPos; }
+
+        //move XRRig
+        /*if( !(leftController == null) && leftController.isValid) {
+            Vector2 stick;
+            if (leftController.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis, out stick)) {
+                //Vector3 dir = (transform.forward * stick.y + transform.right * stick.x).normalized;
+                //XRRig.transform.position += dir * 2.0f * Time.deltaTime;
+            }
+        }*/
+
+        //rotate push panel around player
+        if( !(rightController == null) && rightController.isValid) {
+            Vector2 stick;
+            if (rightController.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primary2DAxis, out stick)) {
+                pushPanel.transform.RotateAround(transform.position, Vector3.up, stick.x * 1.1f * Time.deltaTime);
+            }
+        }
 
         //push panel
         pushPanel.transform.LookAt(transform, Vector3.up);
@@ -167,4 +213,93 @@ public class Player : MonoBehaviour {
             enemyRb.AddForce(toEnemy * POWERUP_STRENGTH, ForceMode.Impulse);
         }
     }*/
+
+
+
+    //hover
+    public void OnHoverEnter(int handID){
+        considerHand(hands, handID);
+
+        //at least one hand is hovering => hover mat
+        renderer.material = MAT__HOVER_ONLY;
+    }
+
+    public void OnHoverExit(int handID){
+        deconsiderHand(hands, handID);
+
+        //no hand hovering anymore => ask for resetting mat
+        bool reset = true;
+        foreach(HandStatus hs in hands){
+            if(hs.hover_on){ reset = false; break; }
+        }
+
+        //resetting mat
+        if(reset){ renderer.material = iniMat; }
+    }
+
+
+
+    //select
+    public void OnSelectEnter(int handID){
+        HandStatus hand = getHandAmongConsidered(hands, handID);
+        if(hand is null){ return; }
+
+        //set select button indicator
+        hand.select_on = true;
+
+        //at least one hand activates => set activate mat
+        renderer.material = MAT__HOVER_AND_SELECT;
+    }
+
+    public void OnSelectExit(int handID){
+        HandStatus hand = getHandAmongConsidered(hands, handID);
+        if(hand is null){ return; }
+
+        //set select button indicator
+        hand.select_on = false;
+
+        //no hand selecting anymore => ask for resetting mat (hover or ini mat)
+        bool     reset    = true;
+        Material resetMat = iniMat;
+        foreach(HandStatus hs in hands){
+            if(hs.select_on){ reset    = false;           }
+            if(hs.hover_on){  resetMat = MAT__HOVER_ONLY; }
+        }
+
+        //resetting mat
+        if(reset){ renderer.material = resetMat; }
+    }
+
+
+
+    //activate
+    public void OnActivateEnter(int handID){
+        HandStatus hand = getHandAmongConsidered(hands, handID);
+        if(hand is null){ return; }
+
+        //set activate button indicator
+        hand.activate_on = true;
+
+        //at least one hand activates => set activate mat
+        renderer.material = MAT__HOVER_AND_ACTIVATE;
+    }
+
+    public void OnActivateExit(int handID){
+        HandStatus hand = getHandAmongConsidered(hands, handID);
+        if(hand is null){ return; }
+
+        //set activate button indicator
+        hand.activate_on = false;
+
+        //no hand selecting anymore => ask for resetting mat (hover or ini mat)
+        bool     reset    = true;
+        Material resetMat = iniMat;
+        foreach(HandStatus hs in hands){
+            if(hs.activate_on){ reset    = false;           }
+            if(hs.hover_on){    resetMat = MAT__HOVER_ONLY; }
+        }
+
+        //resetting mat
+        if(reset){ renderer.material = resetMat; }
+    }
 }

@@ -8,7 +8,40 @@ using static Generic;
 
 
 
-//trigger callbacks and values for all hand events
+//events callbacks
+public interface HandEventsCallbacks {
+
+    //hover
+    public void OnHoverEnter(int handID);
+    public void OnHoverExit(int handID);
+
+    //select
+    public void OnSelectEnter(int handID);
+    public void OnSelectExit(int handID);
+
+    //activate
+    public void OnActivateEnter(int handID);
+    public void OnActivateExit(int handID);
+}
+
+
+
+//single hand status
+public class HandStatus {
+    public int  handID;
+    public bool hover_on    = false;
+    public bool select_on   = false;
+    public bool activate_on = false;
+
+    //ini
+    public HandStatus(int givenHandID) {
+        handID = givenHandID;
+    }
+}
+
+
+
+//hand events
 public class HandEvents : MonoBehaviour {
 
     //attr: acs
@@ -17,20 +50,10 @@ public class HandEvents : MonoBehaviour {
     public InputActionReference activateButton;
     private TMP_Text dbgText;
 
-    //attr: public accessors
-    public EntityId hover_on              = EntityId.None;
-    public EntityId hover_onThisFrame     = EntityId.None;
-    public EntityId hover_offThisFrame    = EntityId.None;
-    public bool     select_on             = false;
-    public bool     select_onThisFrame    = false;
-    public bool     select_offThisFrame   = false;
-    public bool     activate_on           = false;
-    public bool     activate_onThisFrame  = false;
-    public bool     activate_offThisFrame = false;
-
-    //attr: hover 1-frame event catch
-    private ulong hover_onThisFrame_toTrigger  = ulong.MaxValue;
-    private ulong hover_offThisFrame_toTrigger = ulong.MaxValue;
+    //attr: hand
+    public  int                 handID      = 0;
+    private HandEventsCallbacks lastHovering = null;
+    private HandEventsCallbacks curHovering  = null;
 
 
 
@@ -53,21 +76,26 @@ public class HandEvents : MonoBehaviour {
 
     //hover events
     private void OnHoverEntered(HoverEnterEventArgs args) {
-        GameObject obj   = (args.interactableObject as UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable).gameObject;
-        EntityId   objID = obj.GetEntityId();
+        GameObject obj = (args.interactableObject as UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable).gameObject;
 
-        //set hover elm + ask for triggering hover_onThisFrame
-        hover_on                    = objID;
-        hover_onThisFrame_toTrigger = EntityId.ToULong(objID);
+        //run callback from obj script (if obj has one)
+        HandEventsCallbacks h = obj.GetComponent<HandEventsCallbacks>();
+        if(!(h is null)){
+            lastHovering = curHovering; //update cur & last hovering obj
+            curHovering  = h;
+            h.OnHoverEnter(handID); //perform callback
+        }
     }
 
     private void OnHoverExited(HoverExitEventArgs args) {
-        GameObject obj   = (args.interactableObject as UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable).gameObject;
-        EntityId   objID = obj.GetEntityId();
+        GameObject obj = (args.interactableObject as UnityEngine.XR.Interaction.Toolkit.Interactables.XRBaseInteractable).gameObject;
 
-        //set hover elm + ask for triggering hover_offThisFrame
-        //hover_on                     = EntityId.None;
-        hover_offThisFrame_toTrigger = EntityId.ToULong(objID);
+        //run callback from obj script (if obj has one)
+        curHovering = obj.GetComponent<HandEventsCallbacks>();
+        if(!(curHovering is null)){ curHovering.OnHoverExit(handID); } //perform callback
+
+        //no longer considering this obj hovered
+        curHovering = null;
     }
 
 
@@ -75,46 +103,30 @@ public class HandEvents : MonoBehaviour {
     //select & activate events
     private void Update() {
 
-        //select button: press
-        if(selectButton.action.WasPressedThisFrame()){
-            select_onThisFrame = true;
-            select_on           = true;
-        }else if(select_onThisFrame){ select_onThisFrame = false; }
+        //hovering something => run callbacks on it
+        if(!(curHovering is null)){
 
-        //select button: release
-        if(selectButton.action.WasReleasedThisFrame()){
-            select_offThisFrame = true;
-            select_on            = false;
-        }else if(select_offThisFrame){ select_offThisFrame = false; }
+            //run callback: activate press
+            if(activateButton.action.WasPressedThisFrame()){ curHovering.OnActivateEnter(handID); }
 
-        //activate button: press
-        if(activateButton.action.WasPressedThisFrame()){
-            activate_onThisFrame = true;
-            activate_on           = true;
-        }else if(activate_onThisFrame){ activate_onThisFrame = false; }
+            //run callback: activate release
+            if(activateButton.action.WasReleasedThisFrame()){ curHovering.OnActivateExit(handID); }
+        }
 
-        //activate button: release
-        if(activateButton.action.WasReleasedThisFrame()){
-            activate_offThisFrame = true;
-            activate_on            = false;
-        }else if(activate_offThisFrame){ activate_offThisFrame = false; }
+        //lastly hovering something => run callbacks on it
+        if(!(lastHovering is null)){
 
-        //trigger hover_onThisFrame if asked
-        if(hover_onThisFrame_toTrigger != ulong.MaxValue){
-            //hover_onThisFrame           = EntityId.FromULong(hover_onThisFrame_toTrigger);
-            hover_onThisFrame_toTrigger = ulong.MaxValue;
-        }//else if(hover_onThisFrame.IsValid()){ hover_onThisFrame = EntityId.None; }
+            //run callback: select press
+            if(selectButton.action.WasPressedThisFrame()){ lastHovering.OnSelectEnter(handID); }
 
-        //trigger hover_offThisFrame if asked
-        /*if(hover_offThisFrame_toTrigger != ulong.MaxValue){
-            hover_offThisFrame           = EntityId.FromULong(hover_offThisFrame_toTrigger);
-            hover_offThisFrame_toTrigger = ulong.MaxValue;
-        }else if(hover_offThisFrame.IsValid()){ hover_offThisFrame = EntityId.None; }*/
+            //run callback: select release
+            if(selectButton.action.WasReleasedThisFrame()){ lastHovering.OnSelectExit(handID); }
+        }
 
-        dbgText.text =
+        /*dbgText.text =
             "hover_on:"           + hover_on.ToString() + ",\n" +
             "hover_onThisFrame:"  + hover_onThisFrame.ToString() + ",\n" +
             "hover_offThisFrame:" + hover_offThisFrame.ToString() + "."
-        ;
+        ;*/
     }
 }

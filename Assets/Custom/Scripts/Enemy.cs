@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
+using static Generic;
 
-public class Enemy : MonoBehaviour {
+public class Enemy : MonoBehaviour, HandEventsCallbacks {
 
     //cfg: movements
     private const float ENEMY_SPEED = 25.0f;
@@ -9,7 +11,7 @@ public class Enemy : MonoBehaviour {
 
     //cfg: explosion
     private const int   BEFORE_EXPLOSION_TIMER_MIN = 1000;
-    private const int   BEFORE_EXPLOSION_TIMER_MAX = 2000;
+    private const int   BEFORE_EXPLOSION_TIMER_MAX = 1500;
     private const int   DURING_EXPLOSION_TIMER_MAX = 130;
     private const float EXPLOSION_GROWING_RATIO    = 1.01f;
 
@@ -19,19 +21,26 @@ public class Enemy : MonoBehaviour {
     private const float SOUND_INFLATE_VOLUME    = 1.0f;
     private const float MAX_DISTANCE_SOUND_PLAY = 80.0f;
 
+    //cfg: materials
+    public Material MAT__HOVER_ONLY;
+    public Material MAT__HOVER_AND_SELECT;
+    public Material MAT__HOVER_AND_ACTIVATE;
+
     //attr: acs
-    private HandEvents rightHand;
-    private HandEvents leftHand;
     private Rigidbody      rb;
     private GameObject     player;
     public  ParticleSystem explosionParticlePrefab;
     private AudioSource    audioPlayer;
     public  AudioClip      explosionSound;
     public  AudioClip      inflateSound;
+    private Renderer       renderer;
 
     //attr: ini state
-    private EntityId curID;
     private Vector3  iniPos;
+    private Material iniMat;
+
+    //attr: hand interactions
+    private List<HandStatus> hands = new List<HandStatus>();
 
     //attr: game
     private int beforeExplosion_timer;
@@ -50,19 +59,18 @@ public class Enemy : MonoBehaviour {
 
     //ini
     void Awake() {
-        rightHand   = GameObject.Find("hand-events_right").GetComponent<HandEvents>();
-        leftHand    = GameObject.Find("hand-events_left").GetComponent<HandEvents>();
         rb          = GetComponent<Rigidbody>();
         player      = GameObject.Find("player");
         audioPlayer = GetComponent<AudioSource>();
+        renderer    = GetComponent<Renderer>();
 
         //ini state
-        curID  = GetEntityId();
         iniPos = transform.position;
+        iniMat = renderer.material;
 
         //ini timer for explosion
-        //beforeExplosion_timer = Random.Range(BEFORE_EXPLOSION_TIMER_MIN, BEFORE_EXPLOSION_TIMER_MAX);
-        //duringExplosion_timer = 0;
+        beforeExplosion_timer = Random.Range(BEFORE_EXPLOSION_TIMER_MIN, BEFORE_EXPLOSION_TIMER_MAX);
+        duringExplosion_timer = 0;
     }
 
 
@@ -71,10 +79,10 @@ public class Enemy : MonoBehaviour {
     void Update() {
 
         //fall into the void => reset pos
-        if(transform.position.y <= MIN_Y){ transform.position = iniPos; }
+        //if(transform.position.y <= MIN_Y){ transform.position = iniPos; }
 
         //move towards player
-        /*Vector3 toPlayer = player.transform.position - transform.position;
+        Vector3 toPlayer = player.transform.position - transform.position;
         rb.AddForce(toPlayer.normalized * ENEMY_SPEED * Time.deltaTime);
 
         //state: waiting for explosion
@@ -108,7 +116,7 @@ public class Enemy : MonoBehaviour {
 
             //dcr timer
             duringExplosion_timer--;
-        }*/
+        }
 
         //fall into the void => die
         if(transform.position.y < MIN_Y) { Destroy(gameObject); }
@@ -117,5 +125,94 @@ public class Enemy : MonoBehaviour {
     IEnumerator DestroyATinyBitLater() {
         yield return new WaitForSeconds(EXPLOSION_SOUND_DELAY);
         Destroy(gameObject);
+    }
+
+
+
+    //hover
+    public void OnHoverEnter(int handID){
+        considerHand(hands, handID);
+
+        //at least one hand is hovering => hover mat
+        renderer.material = MAT__HOVER_ONLY;
+    }
+
+    public void OnHoverExit(int handID){
+        deconsiderHand(hands, handID);
+
+        //no hand hovering anymore => ask for resetting mat
+        bool reset = true;
+        foreach(HandStatus hs in hands){
+            if(hs.hover_on){ reset = false; break; }
+        }
+
+        //resetting mat
+        if(reset){ renderer.material = iniMat; }
+    }
+
+
+
+    //select
+    public void OnSelectEnter(int handID){
+        HandStatus hand = getHandAmongConsidered(hands, handID);
+        if(hand is null){ return; }
+
+        //set select button indicator
+        hand.select_on = true;
+
+        //at least one hand activates => set activate mat
+        renderer.material = MAT__HOVER_AND_SELECT;
+    }
+
+    public void OnSelectExit(int handID){
+        HandStatus hand = getHandAmongConsidered(hands, handID);
+        if(hand is null){ return; }
+
+        //set select button indicator
+        hand.select_on = false;
+
+        //no hand selecting anymore => ask for resetting mat (hover or ini mat)
+        bool     reset    = true;
+        Material resetMat = iniMat;
+        foreach(HandStatus hs in hands){
+            if(hs.select_on){ reset    = false;           }
+            if(hs.hover_on){  resetMat = MAT__HOVER_ONLY; }
+        }
+
+        //resetting mat
+        if(reset){ renderer.material = resetMat; }
+    }
+
+
+
+    //activate
+    public void OnActivateEnter(int handID){
+        HandStatus hand = getHandAmongConsidered(hands, handID);
+        if(hand is null){ return; }
+
+        //set activate button indicator
+        hand.activate_on = true;
+
+        //at least one hand activates => set activate mat
+        renderer.material = MAT__HOVER_AND_ACTIVATE;
+    }
+
+    public void OnActivateExit(int handID){
+        HandStatus hand = getHandAmongConsidered(hands, handID);
+        if(hand is null){ return; }
+
+        //set activate button indicator
+        hand.activate_on = false;
+
+        //no hand selecting anymore => ask for resetting mat (hover or ini mat)
+        bool     reset    = true;
+        Material resetMat = iniMat;
+        foreach(HandStatus hs in hands){
+            if(hs.activate_on){ reset    = false;           }
+            if(hs.hover_on){    resetMat = MAT__HOVER_ONLY; }
+        }
+
+        //resetting mat
+        if(reset){ renderer.material = resetMat; }
     }
 }
