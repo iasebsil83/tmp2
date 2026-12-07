@@ -127,9 +127,11 @@ public class PanelBG : MonoBehaviour, HandEventsCallbacks {
         if(path == "world/player_push-panel/canvas/content/bg" || path == "world/dbg-panel/canvas/push-distant/bg"){
 
             //push ball
-            GameObject player = GameObject.Find("player");
-            Vector3 moveDir = (player.transform.position - transform.position).normalized;
+            GameObject player    = GameObject.Find("player");
+            GameObject pushPanel = GameObject.Find("player_push-panel");
+            Vector3 moveDir      = (player.transform.position - pushPanel.transform.position).normalized;
             player.GetComponent<Rigidbody>().AddForce(moveDir * 10f, ForceMode.Impulse);
+            player.transform.Translate(moveDir * 0.001f);
         }
 
         //publish color change (if any)

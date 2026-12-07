@@ -9,7 +9,8 @@ EditorBuildSettings:
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 0
-    path: Assets/Samples/ExtralityLab@DSV/0.2.2/CwC-Starting-Assets/Unit 1/Scenes/Prototype 1.unity
+    path: Assets/Samples/ExtralityLab@DSV/0.2.2/CwC-Starting-Assets/Unit 1/Scenes/Prototype
+      1.unity
     guid: 8889887a12236407ea13052c3ccaf89d
   - enabled: 0
     path: Assets/PortalityLab/Scenes/Game.unity
@@ -23,3 +24,4 @@ EditorBuildSettings:
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 55a41318632ed196e8e9a4c4741aca87, type: 2}
     com.unity.xr.openxr.settings4: {fileID: 11400000, guid: 0ad05a6f23dcbd618b37d4baa65bac66, type: 2}
     xr.sdk.mock-hmd.settings: {fileID: 11400000, guid: cc04cec1eb7165f128df6f7ce38a9e63, type: 2}
+  m_UseUCBPForAssetBundles: 0
