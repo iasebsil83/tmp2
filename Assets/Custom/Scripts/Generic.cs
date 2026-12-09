@@ -27,30 +27,64 @@ public static class Generic {
 
 
     //hand tools
-    public static void considerHand(List<HandStatus> hands, int tgtHandID) {
+    public static HandEvents getHandEventsFromID(short tgtHandID) {
+
+        //go over every hand listed inside "event-system"
+        foreach(HandEvents he in GameObject.Find("/event-system").GetComponentsInChildren<HandEvents>()) {
+            if(he.handID == tgtHandID) { return he; }
+        }
+        return null;
+    }
+
+    public static bool considerHand(List<HandStatus> hands, short tgtHandID) { //ret true if a new hand has been added
 
         //skip if hand has already been considered
         foreach(HandStatus hs in hands){
-            if(hs.handID == tgtHandID){ return; }
+            if(hs.handID == tgtHandID){ return false; }
         }
 
         //consider new hand
         hands.Add(new HandStatus(tgtHandID));
+        return true;
     }
 
-    public static void deconsiderHand(List<HandStatus> hands, int tgtHandID){
+    public static bool deconsiderHand(List<HandStatus> hands, short tgtHandID){ //ret true if hand to rm has been found
         for(int idx=0; idx < hands.Count; idx++){
             if(hands[idx].handID == tgtHandID){
                 hands.RemoveAt(idx);
-                return;
+                return true;
             }
         }
+        return false;
     }
 
-    public static HandStatus getHandAmongConsidered(List<HandStatus> hands, int tgtHandID){
+    public static HandStatus getHandAmongConsidered(List<HandStatus> hands, short tgtHandID){
         foreach(HandStatus hs in hands){
             if(hs.handID == tgtHandID){ return hs; }
         }
         return null;
+    }
+
+    public static int getLeastOccurringCustomIdxAmongIdxsUntil(List<HandStatus> hands, int idxLimit) {
+
+        //gather all customIdxs
+        List<int> customIdxs = new List<int>();
+        foreach(HandStatus hand in hands){ customIdxs.Add(hand.customIdx); }
+
+        //prepare to get the min nbr of occurrence, along with its associated customIdx
+        int minCnt      = int.MaxValue;
+        int leastOccIdx = -1;
+
+        //for each possible customIdx targetable
+        for(int idx=0; idx < idxLimit; idx++) {
+
+            //cnt how many occurrences we have of this customIdx 
+            int cnt = 0;
+            foreach(int customIdx in customIdxs){ if(customIdx == idx){ cnt++; } }
+
+            //update min
+            if(cnt < minCnt) { minCnt = cnt; leastOccIdx = idx; }
+        }
+        return leastOccIdx;
     }
 }
