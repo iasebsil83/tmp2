@@ -26,14 +26,30 @@ public static class Generic {
 
 
 
-    //hand tools
-    public static HandEvents getHandEventsFromID(short tgtHandID) {
-
-        //go over every hand listed inside "event-system"
-        foreach(HandEvents he in GameObject.Find("/event-system").GetComponentsInChildren<HandEvents>()) {
-            if(he.handID == tgtHandID) { return he; }
+    //panel related
+    public static Panel getPanel(Transform t) {
+        Transform parent = t.parent;
+        Panel     p;
+        while (!(parent is null)) {
+            Debug.Log("PARENT:" + parent);
+            p = parent.GetComponent<Panel>();
+            if (!(p is null)) { return p; }
+            parent = parent.parent;
         }
         return null;
+    }
+
+
+
+    //hand related
+    public static HandEvents getHandEventsFromID(short tgtHandID) {
+
+        //get hand from event system
+        Transform hand_t = GameObject.Find("/event-system").transform.Find("hand-" + tgtHandID);
+        if (hand_t is null) { return null; }
+
+        //ret HandEvents instance
+        return hand_t.GetComponent<HandEvents>();
     }
 
     public static bool considerHand(List<HandStatus> hands, short tgtHandID) { //ret true if a new hand has been added

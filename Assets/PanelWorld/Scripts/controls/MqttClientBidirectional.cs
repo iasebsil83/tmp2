@@ -13,6 +13,7 @@ public class MqttClientBidirectional : M2MqttUnityClient {
     private const byte EVENT__SELECT_BTN = 0x00;
     private const byte EVENT__SCROLL     = 0x01;
     private const byte EVENT__FLEX       = 0x02;
+    private const byte EVENT__MENU_BTN   = 0x03;
 
     //topics: btn state
     //private string topic_publish = "PIEX//ledState";

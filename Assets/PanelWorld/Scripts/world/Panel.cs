@@ -6,7 +6,7 @@ using UnityEngine.UI;
 using TMPro;
 using static Generic;
 
-public class PanelBG : MonoBehaviour, HandEventsCallbacks {
+public class Panel : MonoBehaviour {
 
     //cfg: coloration & spacing
     private Color32[] COLOR__HANDS = {
@@ -17,15 +17,14 @@ public class PanelBG : MonoBehaviour, HandEventsCallbacks {
         new Color32(  0, 255, 255, 100), //cyan
         new Color32(255,   0, 255, 100)  //magenta
     };
-    private Vector3 SIDE_NAME__SHF = new Vector3(0, -0.5f, 0);
+    private Vector3 SIDE_NAME__SHF = new Vector3(0, -0.02f, 0);
 
     //attr: acs
-    private Image        bg;
     private PanelContent content;
     //private MqttClientBidirectional boardLnk;
 
     //attr: hand interactions
-    private List<HandStatus> hands = new List<HandStatus>();
+    public List<HandStatus> hands = new List<HandStatus>();
 
     //attr: side names
     private Transform  sideNames_transform;
@@ -35,73 +34,17 @@ public class PanelBG : MonoBehaviour, HandEventsCallbacks {
 
     //ini
     public void Start() {
-        bg      = GetComponent<Image>();
-        content = transform.parent.GetComponentInChildren<PanelContent>();
+        content = transform.GetComponentInChildren<PanelContent>();
         //boardLnk = GameObject.Find("event-system").GetComponent<MqttClientBidirectional>();
 
         //side names
-        sideNames_transform = transform.Find("side-names");
-    }
-
-
-
-    //event: hover
-    public void OnHoverEnter(short handID){
-
-        //new hand
-        if(considerHand(hands, handID)) { SideNames_add(handID, hands[hands.Count-1]); }
-    }
-
-    public void OnHoverExit(short handID){
-
-        //hand removed
-        if(deconsiderHand(hands, handID)){ SideNames_rm(handID); }
-    }
-
-
-
-    //event: select btn
-    public void OnSelectEnter(short handID){
-        HandStatus hand = getHandAmongConsidered(hands, handID);
-        if(hand is null){ return; }
-
-        //toggle SELECT status on hand
-        hand.select = !(hand.select);
-    }
-
-    public void OnSelectExit(short handID){
-        HandStatus hand = getHandAmongConsidered(hands, handID);
-        if(hand is null){ return; }
-
-        //no action
-    }
-
-
-
-    //event: scroll
-    public void OnScroll(short handID, byte delta){
-        HandStatus hand = getHandAmongConsidered(hands, handID);
-        if(hand is null){ return; }
-
-        //add scroll delta
-        hand.scrollAxis += delta;
-    }
-
-
-
-    //event: flexion
-    public void OnFlexionUpdate(short handID, byte amount){
-        HandStatus hand = getHandAmongConsidered(hands, handID);
-        if(hand is null){ return; }
-
-        //update flexion amount
-        hand.flexAmount = amount;
+        sideNames_transform = transform.Find("canvas/side-names");
     }
 
 
 
     //side names
-    private void SideNames_updateAllPos() {
+    public void SideNames_updateAllPos() {
         Vector3 pos = sideNames_transform.position;
         foreach(Transform sideName_transform in sideNames_transform){
             sideName_transform.position = pos;
@@ -109,8 +52,8 @@ public class PanelBG : MonoBehaviour, HandEventsCallbacks {
         }
     }
 
-    private void SideNames_add(short handID, HandStatus hand) {
-        GameObject sideName_new = Instantiate<GameObject>(sideName_prefab, sideNames_transform.gameObject.transform);
+    public void SideNames_add(short handID) {
+        GameObject sideName_new = Instantiate<GameObject>(sideName_prefab, sideNames_transform);
 
         //set new hand name in obj + in displayed text
         string handName = "hand-" + handID.ToString();
@@ -126,7 +69,7 @@ public class PanelBG : MonoBehaviour, HandEventsCallbacks {
         SideNames_updateAllPos();
     }
 
-    private void SideNames_rm(short handID) {
+    public void SideNames_rm(short handID) {
         string     tgtSideName_name = "hand-" + handID.ToString();
         GameObject tgtSideName_go   = sideNames_transform.Find(tgtSideName_name).gameObject;
         if(!(tgtSideName_go is null)) { Destroy(tgtSideName_go); }
